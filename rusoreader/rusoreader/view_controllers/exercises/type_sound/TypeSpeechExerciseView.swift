@@ -12,16 +12,20 @@ final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate 
     init(viewModel: TypeSpeechExerciseViewModel, speechSynth: SpeechSynth) {
         self.viewModel = viewModel
         self.inputStack = UIStackView()
-        self.answerField = AnswerTextFieldView()
+        self.answerField = AnswerTextFieldView.Builder()
+            .setWidth(min((UIScreen.main.bounds.width) * 0.75, 300))
+            .build()
         self.playSound = PlaySoundView(textToSpeak: viewModel.spokenText, speechSynth: speechSynth)
         self.showHint = UIButton()
         self.hint = UILabel()
-        
+
         super.init(
             banner: ExerciseBanner(text: "Write the word hear in the audio"),
             submitButton: SubmitButton(),
             completionBanner: ExerciseCompletionBanner()
         )
+        
+        answerField.setOnEdited { [weak self] in self?.didEditInputField() }
         
         if let submitButton = self.submitButton {
             submitButton.setClickHandler { [weak self] in
@@ -48,11 +52,6 @@ final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate 
     
     override func setup() {
         super.setup()
-        
-        answerField.setup(
-            width: min((UIScreen.main.bounds.width) * 0.75, 300),
-            onEdited: { [weak self] in self?.didEditInputField() }
-        )
         
         answerField.delegate = self
         

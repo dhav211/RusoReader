@@ -11,6 +11,7 @@ enum ExerciseType {
     case stressChoice
     case translationMultipleChoice
     case typeSpeech
+    case fillInTheBlank
 }
 
 class ExerciseCoordinator {
@@ -57,7 +58,7 @@ class ExerciseCoordinator {
                     return createExerciseFactories(for: exerciseWord, types: [.wordEnding, .stressChoice, .translationMultipleChoice, .typeSpeech])
     
                     case .fluent:
-                    return createExerciseFactories(for: exerciseWord, types: [.wordEnding, .typeSpeech])
+                    return createExerciseFactories(for: exerciseWord, types: [.wordEnding, .typeSpeech, .fillInTheBlank])
                 }
             }()
 
@@ -141,6 +142,16 @@ class ExerciseCoordinator {
                         speechSynth: speechSynth
                     )
                 )
+            case .fillInTheBlank:
+                let sentences = wordService.findSentences(by: exerciseWord.id)
+                if !sentences.isEmpty || !exerciseWord.canBeDeclined {
+                    guard let firstSentence = sentences.first else { continue }
+                    let factory = FillInTheBlankFactory(word: exerciseWord.word, wordService: wordService, sentence: firstSentence.text)
+                    
+                    if factory.isSuccessfulyCreated {
+                        factories.append(FillInTheBlankFactory(word: exerciseWord.word, wordService: wordService, sentence: firstSentence.text))
+                    }
+                }
             }
         }
         

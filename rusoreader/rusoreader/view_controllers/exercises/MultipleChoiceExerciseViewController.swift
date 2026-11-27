@@ -1,8 +1,8 @@
 import UIKit
 
 class MultipleChoiceExerciseViewController: ExerciseViewController, MultipleChoiceButtonGroupDelegate {
-    public var multipleChoiceGroup: MultipleChoiceButtonGroup
-    public var isTheCorrectButtonChosen: Bool
+    private(set) var multipleChoiceGroup: MultipleChoiceButtonGroup
+    private(set) var isTheCorrectButtonChosen: Bool
     
     init(
         banner: ExerciseBanner,

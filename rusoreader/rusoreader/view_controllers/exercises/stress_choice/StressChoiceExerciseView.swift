@@ -1,6 +1,6 @@
 import UIKit
 
-class StressChoiceExerciseView : MultipleChoiceExerciseViewController {
+class StressChoiceExerciseView : MultipleChoiceExerciseViewController, SubmittableExercise {
     private let viewModel: StressChoiceExerciseViewModel
     private let playSound: PlaySoundView
     private var orientation: PhoneOrientation = .portrait
@@ -66,7 +66,7 @@ class StressChoiceExerciseView : MultipleChoiceExerciseViewController {
         }
     }
     
-    private func onSubmit() {
+    func onSubmit() {
         let result = viewModel.calculateResult(isTheCorrectButtonChosen)
         let attributedAnswer = result.grade == .incorrect ? NSAttributedString(string: viewModel.correctStressedForm) : nil
         completionDelegate?.grade(result: result)
@@ -77,8 +77,6 @@ class StressChoiceExerciseView : MultipleChoiceExerciseViewController {
     }
 
     private func setInteractiveElementConstraints() {
-
-
         switch orientation {
             case .portrait:
                 landscapeContraints.forEach({ $0.isActive = false })
