@@ -30,7 +30,7 @@ final class BookDetailsView: UIStackView {
         }
         
         if currentChapter >= 0 && chapterCount > 0 {
-            chapterProgress.setProgress(currentChapter: currentChapter == 0 ? 1 : currentChapter, chapterCount: chapterCount)
+            chapterProgress.setProgress(currentChapter: currentChapter + 1, chapterCount: chapterCount)
         } else {
             chapterProgress.clear()
         }
