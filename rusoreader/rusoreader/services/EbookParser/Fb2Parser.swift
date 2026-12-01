@@ -7,12 +7,12 @@ enum FB2ParsingError : Error {
 }
 
 final class Fb2Parser: EbookParser {
-    func parse(from bookUrl: URL) async throws -> ParsedBook {
-        let parser = XMLParser(contentsOf: bookUrl)
+    func parse(from data: Data) async throws -> ParsedBook {
+        let parser = XMLParser(data: data)
         let delegate = XMLBookParser()
-        parser?.delegate = delegate
+        parser.delegate = delegate
         
-        if let parser, parser.parse() {
+        if parser.parse() {
             return delegate.createParsedBook()
         } else {
             throw FB2ParsingError.failedToParse

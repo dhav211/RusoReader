@@ -1,13 +1,17 @@
 import Foundation
+import ZIPFoundation
 
 enum BookServiceError: Error {
     case failedToStartAccessingSecurityScopedResource
     case bookAlreadyAdded(bookTitle: String)
     case failedToParse
+    case urlContainsNoBookFiles
+    case unzippingError(message: String)
 }
 
 class BookService {
     private let bookRepo: BookRepository
+    private let zippedBookHandler = ZippedBookHandler()
     
     init(bookRepo: BookRepository) {
         self.bookRepo = bookRepo
@@ -23,10 +27,30 @@ class BookService {
             let parsedBook: ParsedBook? = try await {
                 if url.path().hasSuffix(".epub") {
                     let epubParser = EpubParser()
-                    return try await epubParser.parse(from: url)
+                    return try await epubParser.parse(from: try Data(contentsOf: url))
                 } else if url.path().hasSuffix(".fb2") {
                     let fb2Parser = Fb2Parser()
-                    return try await fb2Parser.parse(from: url)
+                    return try await fb2Parser.parse(from: try Data(contentsOf: url))
+                } else if url.path().hasSuffix(".zip") { // Zip files must be extracted before sending to parser
+                    do {
+                        try zippedBookHandler.checkFile(url) // Confirm that the zip file is actually a valid book to parse
+                        let extractedBook = try zippedBookHandler.extract(from: url)
+                        let parser: EbookParser = {
+                            switch extractedBook.bookType {
+                            case .epub:
+                                return EpubParser()
+                            case .fb2:
+                                return Fb2Parser()
+                            }
+                        }()
+                        return try await parser.parse(from: extractedBook.data)
+                    } catch ZippedBookHandler.ZippedBookError.failureToUnzip {
+                        throw BookServiceError.unzippingError(message: "Failed to unzip the book file")
+                    } catch ZippedBookHandler.ZippedBookError.noBook {
+                        throw BookServiceError.unzippingError(message: "There wasn't a book in the file")
+                    } catch ZippedBookHandler.ZippedBookError.moreThanOneBook {
+                        throw BookServiceError.unzippingError(message: "There was more than one book in the file")
+                    }
                 }
                 
                 return nil
