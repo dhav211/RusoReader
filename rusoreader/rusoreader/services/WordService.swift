@@ -21,6 +21,10 @@ class WordService {
         return await wordRepo.findMatches(by: ids.map { return Int64($0)})
     }
     
+    func findSearchTermMatches(with searchTerm: String) async -> [Word] {
+        return await wordRepo.findSimilarMatches(with: searchTerm)
+    }
+    
     // TODO this is a temp method make it go away
     func findMatchesNoAsync(from ids: [Int]) -> [Word] {
         return wordRepo.findMatchesNoAsync(by: ids.map { return Int64($0)})

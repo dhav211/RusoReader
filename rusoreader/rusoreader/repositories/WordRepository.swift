@@ -25,6 +25,28 @@ class WordRepository {
         }
     }
     
+    /// Finds words whose word forms start with the given search term.
+    /// - Parameters:
+    ///   - searchTerm: The prefix to match against each word form's bare text.
+    /// - Returns: An array of `[Word]` objects representing the matched words. If an error occurs during the fetch or transformation, an empty array is returned and an error message is printed.
+    func findSimilarMatches(with searchTerm: String) async -> [Word] {
+        do {
+            return try await databaseManager.wordQueue.read { db in
+                let wordIds = try DatabaseWordForm
+                    .select(DatabaseWordForm.Columns.wordId, as: Int64.self)
+                    .filter(DatabaseWordForm.Columns.bare.like("\(searchTerm.lowercased())%"))
+                    .distinct()
+                    .fetchAll(db)
+
+                let wordInfos = fetchWordInfos(by: wordIds, in: db)
+                return createWords(from: wordInfos)
+            }
+        } catch {
+            print("Error: \(error)")
+            return []
+        }
+    }
+    
     // TODO this is a temp method make it go away
     func findMatchesNoAsync(by wordIds: [Int64]) -> [Word] {
         do {

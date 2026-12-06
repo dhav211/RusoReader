@@ -171,6 +171,19 @@ class DictionaryRepository {
         }
     }
     
+    /// Compare a list of word ids against the dictionary and return only the ones already present
+    /// - Parameter wordIds: The ids to check against the dictionary
+    /// - Returns: The subset of `wordIds` that already exist in the dictionary
+    func compareAddedIds(wordIds: [Int]) async -> [Int] {
+        do {
+            return try await databaseManager.userDataQueue.read { db in
+                try wordIds.filter { try isWordAdded(by: Int64($0), from: db) }
+            }
+        } catch {
+            return []
+        }
+    }
+    
     /// Grab 5 never before seen words from the dictionary
     /// - Parameter limit: Number of words fetched, defaults to 5
     /// - Returns: An array of words random never before seen in exercises

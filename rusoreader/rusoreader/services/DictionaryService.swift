@@ -33,6 +33,10 @@ class DictionaryService {
         return wordService.findMatchesNoAsync(from: wordIds)
     }
     
+    func compareWordIds(wordIds: [Int]) async -> [Int] {
+        await dictionaryRepo.compareAddedIds(wordIds: wordIds)
+    }
+    
     /// Finds a maximum of 7 words for exercises, if not enough words exist in the user's dictionary this function will add random words to the dictionary and then return them.
     /// - Returns: Words from user's dictionary with familiary level attached for lesson generation.
     func wordsForExercise() -> [ExerciseWord] {
