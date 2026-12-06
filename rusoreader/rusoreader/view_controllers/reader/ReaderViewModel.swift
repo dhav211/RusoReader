@@ -133,7 +133,11 @@ class ReaderViewModel {
     
     func buildWordDetailsViewController(with word: String) -> WordDetailsViewController {
         return WordDetailsViewController(
-            viewModel: WordDetailsViewModel(searchTerm: word, wordService: wordService, sentenceService: sentenceService),
+            viewModel: WordDetailsViewModel(
+                wordText: word,
+                wordService: wordService,
+                sentenceService: sentenceService
+            ),
             speechSynth: speechSynth
         )
     }

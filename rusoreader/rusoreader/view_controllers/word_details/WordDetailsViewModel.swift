@@ -1,18 +1,29 @@
 class WordDetailsViewModel {
-    let searchTerm: String
-    
-    private var word: Word? = nil
+    private var word: Word?
     private let wordService: WordService
     private let sentenceService: SentenceService
+    let lookupModel: WordDetailsLookup
 
     struct WordFormWithCompressedForm {
         let full: String
         let compressed: String
     }
     
-    init(searchTerm: String, wordService: WordService, sentenceService: SentenceService) {
-        self.word = nil
-        self.searchTerm = searchTerm
+    struct WordDetailsLookup {
+        var byText: String?
+        var byId: Int?
+    }
+    
+    /// When the word details view controller is appearing it will search for the word via word ID
+    init(wordId: Int, wordService: WordService, sentenceService: SentenceService) {
+        self.lookupModel = WordDetailsLookup(byId: wordId)
+        self.wordService = wordService
+        self.sentenceService = sentenceService
+    }
+    
+    /// When the word details view controller is appearing it will search for the word via text, may return multiple results
+    init(wordText: String, wordService: WordService, sentenceService: SentenceService) {
+        self.lookupModel = WordDetailsLookup(byText: wordText)
         self.wordService = wordService
         self.sentenceService = sentenceService
     }
@@ -21,9 +32,22 @@ class WordDetailsViewModel {
         return word != nil
     }
     
+    var failureText: String {
+        if let searchText = lookupModel.byText {
+            return "Sorry \(searchText) was not found in the database!"
+        } else {
+            return "Sorry, that couldn't be found!"
+        }
+    }
+    
     func findWord() async {
-        let results = await wordService.findMatches(from: searchTerm)
-        word = results.first
+        if let searchText = lookupModel.byText {
+            let results = await wordService.findMatches(from: searchText)
+            word = results.first
+        } else if let searchId = lookupModel.byId {
+            let result = await wordService.findMatches(from: [searchId])
+            word = result.first
+        }
     }
     
     func getWordType() -> Word.WordType {

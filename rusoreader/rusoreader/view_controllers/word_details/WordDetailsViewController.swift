@@ -93,7 +93,7 @@ class WordDetailsViewController: UIViewController {
     
     private func createFailureLabel() {
         let failureLabel = UILabel()
-        failureLabel.text = "Sorry \(viewModel.searchTerm) was not found in the database!"
+        failureLabel.text = viewModel.failureText
         failureLabel.translatesAutoresizingMaskIntoConstraints = false
         failureLabel.font = UIFont.preferredFont(forTextStyle: .title1)
         failureLabel.numberOfLines = 0

@@ -50,4 +50,14 @@ final class ViewControllerFactory {
         let libraryViewModel = LibraryViewModel(bookService: appServices.bookService)
         return LibraryViewController(viewModel: libraryViewModel)
     }
+    
+    func createDictionaryController() -> DictionaryViewController {
+        let dictionaryViewModel = DictionaryViewModel(
+            wordService: appServices.wordService,
+            dictionaryService: appServices.dictionaryService,
+            sentenceService: appServices.sentenceService,
+            speechSynth: SpeechSynth()
+        )
+        return DictionaryViewController(viewModel: dictionaryViewModel)
+    }
 }

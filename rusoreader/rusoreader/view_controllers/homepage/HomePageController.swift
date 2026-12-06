@@ -4,6 +4,7 @@ protocol HomepageDelegate : AnyObject {
     func onOpenReviewWordsTapped()
     func onOpenSettingsTapped()
     func onOpenLibraryTapped()
+    func onDictionaryTapped()
 }
 
 class HomePageController: UIViewController, UIDocumentPickerDelegate {
@@ -23,9 +24,10 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
     
     override func viewDidAppear(_ animated: Bool) {
         toolbarItems = [
-            UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openLibraryTapped)),
-            UIBarButtonItem(image: UIImage(systemName: "brain.head.profile"), style: .plain, target: self, action: #selector(openExerciseTapped)),
-            UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettingsTapped))
+            UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openLibrary)),
+            UIBarButtonItem(image: UIImage(systemName: "brain.head.profile"), style: .plain, target: self, action: #selector(openExercise)),
+            UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettings)),
+            UIBarButtonItem(image: UIImage(systemName: "character.magnify"), style: .plain, target: self, action: #selector(openDictionary))
         ]
         
         navigationController?.setToolbarHidden(false, animated: true)
@@ -58,15 +60,19 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
         continueReading.delegate = appCoordinator
     }
     
-    @objc func openLibraryTapped() {
+    @objc func openLibrary() {
         delegate?.onOpenLibraryTapped()
     }
     
-    @objc func openExerciseTapped() {
+    @objc func openExercise() {
         delegate?.onOpenReviewWordsTapped()
     }
     
-    @objc func openSettingsTapped() {
+    @objc func openSettings() {
         delegate?.onOpenSettingsTapped()
+    }
+    
+    @objc func openDictionary() {
+        delegate?.onDictionaryTapped()
     }
 }

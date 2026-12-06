@@ -20,6 +20,13 @@ final class AppCoordinator {
 }
 
 extension AppCoordinator : HomepageDelegate {
+    func onDictionaryTapped() {
+        navigationController.pushViewController(
+            viewControllerFactory.createDictionaryController(),
+            animated: true
+        )
+    }
+    
     func onOpenSettingsTapped() {
         navigationController.pushViewController(
             viewControllerFactory.createSettingsController(),
