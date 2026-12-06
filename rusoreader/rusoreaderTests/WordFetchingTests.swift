@@ -94,4 +94,30 @@ final class WordFetchingTests: XCTestCase {
         
         XCTAssert(sut.count == 0)
     }
+
+    func testFindSimilarMatchesFindsWordByFormPrefix() async throws {
+        let matches = await wordRepo.findSimilarMatches(with: "человек")
+
+        XCTAssert(matches.contains { $0.id == 34 })
+    }
+
+    func testFindSimilarMatchesIsCaseInsensitive() async throws {
+        let matches = await wordRepo.findSimilarMatches(with: "ЧЕЛОВЕК")
+
+        XCTAssert(matches.contains { $0.id == 34 })
+    }
+
+    func testFindSimilarMatchesOnlyMatchesFormPrefixNotSubstring() async throws {
+        // "еловек" is a substring of "человек" but not a prefix of any word form,
+        // so it should not match the "человек" word.
+        let matches = await wordRepo.findSimilarMatches(with: "еловек")
+
+        XCTAssertFalse(matches.contains { $0.id == 34 })
+    }
+
+    func testFindSimilarMatchesReturnsEmptyForUnknownPrefix() async throws {
+        let matches = await wordRepo.findSimilarMatches(with: "zzzznotaword")
+
+        XCTAssert(matches.isEmpty)
+    }
 }
