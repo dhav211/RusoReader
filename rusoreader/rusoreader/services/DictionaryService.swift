@@ -99,6 +99,19 @@ class DictionaryService {
     func updateScore(word: Word, scoreChangeAmount: Double) {
         dictionaryRepo.updateScore(for: word.id, by: scoreChangeAmount)
     }
+    
+    /// Converts the internal (inverted, unbounded-upward) score into a user-facing 0-10 scale
+    /// where 0 means the word is completely unknown and 10 means it's been mastered.
+    func getDisplayScore(for word: Word) -> Int {
+        guard let dictionaryEntry = dictionaryRepo.find(by: word.id) else { return 0 }
+
+        // Words start at a score of 6.0 when first clicked on, so we treat that as the "unknown" ceiling.
+        let maxScore: Float = 10.0
+        let clampedScore = min(max(dictionaryEntry.score, 0), maxScore)
+        let masteryRatio = (maxScore - clampedScore) / maxScore
+
+        return Int((masteryRatio * 10).rounded())
+    }
 
     func increaseTimesAppeared(word: Word) {
         dictionaryRepo.increaseTimesAppeared(for: word.id)
