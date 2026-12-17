@@ -117,8 +117,8 @@ final class DictionaryTests: XCTestCase {
         XCTAssert(entry21?.timesAppeared == 4)
     }
     
-    func testGetAll() throws {
-        let words = wordService.findMatches(from: [12, 34, 94, 169])
+    func testGetAll() async throws {
+        let words = await wordService.findMatches(from: [12, 34, 94, 169])
         
         for word in words {
             wordService.addWordToUserDictionary(word: word)
@@ -462,6 +462,51 @@ final class DictionaryTests: XCTestCase {
     func testCreateExerciseWordsWithoutAnyWordsInDictionary() throws {
         let exerciseWords = dictionaryService.wordsForExercise()
         XCTAssert(exerciseWords.count == 5)
+    }
+
+    private func testWord(id: Int) -> Word {
+        Word(id: id, bare: "", accented: "", type: .other, level: "", ranking: 0, noun: nil, verb: nil, forms: [], translations: [])
+    }
+
+    func testDisplayScoreForWordNotInDictionaryIsZero() throws {
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 999))
+        XCTAssert(displayScore == 0)
+    }
+
+    func testDisplayScoreForFullyMasteredWordIsTen() throws {
+        dictionaryRepo.addWord(by: 77, score: 0.0)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 10)
+    }
+
+    func testDisplayScoreAtCeilingIsZero() throws {
+        dictionaryRepo.addWord(by: 77, score: 10.0)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 0)
+    }
+
+    func testDisplayScoreForMidRangeScore() throws {
+        dictionaryRepo.addWord(by: 77, score: 5.0)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 5)
+    }
+
+    func testDisplayScoreClampsAboveCeiling() throws {
+        dictionaryRepo.addWord(by: 77, score: 15.0)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 0)
+    }
+
+    func testDisplayScoreClampsBelowFloor() throws {
+        dictionaryRepo.addWord(by: 77, score: -3.0)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 10)
+    }
+
+    func testDisplayScoreRoundsToNearestInt() throws {
+        dictionaryRepo.addWord(by: 77, score: 1.5)
+        let displayScore = dictionaryService.getDisplayScore(for: testWord(id: 77))
+        XCTAssert(displayScore == 9)
     }
 
     func testCreateExerciseWordsWithoutEnoughWordsInDictionary() throws {

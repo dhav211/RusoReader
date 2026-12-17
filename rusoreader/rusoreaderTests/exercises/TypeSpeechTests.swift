@@ -41,8 +41,8 @@ final class TypeSpeechTests: XCTestCase {
         XCTAssert(sut.spokenText == "инжене́ре")
     }
     
-    func testGetSingleAccentedWithNilWordForm() throws {
-        let word = wordService.findMatches(from: [39]).first!
+    func testGetSingleAccentedWithNilWordForm() async throws {
+        let word = await wordService.findMatches(from: [39]).first!
         let sut = TypeSpeechExerciseViewModel(word: word, wordForm: nil, wordService: wordService)
         XCTAssert(sut.spokenText == "то́лько")
     }

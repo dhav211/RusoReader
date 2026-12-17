@@ -28,8 +28,8 @@ final class StressChoiceTests: XCTestCase {
         speechSynth = nil
     }
     
-    func test3Vowel() throws {
-        let word = wordRepo.findMatches(by: [34]).first!
+    func test3Vowel() async throws {
+        let word = await wordRepo.findMatches(by: [34]).first!
         
         let sut = StressChoiceExerciseFactory(word: word, wordService: wordService, speechSynth: speechSynth)
         let expected = ["че'ловек", "чело'век"]
@@ -37,8 +37,8 @@ final class StressChoiceTests: XCTestCase {
         XCTAssert(sut.incorrectStressedWordChoices.sorted() == expected.sorted())
     }
 
-    func testWordWithЁ() throws {
-        let word = wordRepo.findMatches(by: [479]).first!
+    func testWordWithЁ() async throws {
+        let word = await wordRepo.findMatches(by: [479]).first!
         
         let sut = StressChoiceExerciseFactory(word: word, wordService: wordService, speechSynth: speechSynth)
         let expected = ["зе'лёный", "зелёны'й"]
@@ -46,8 +46,8 @@ final class StressChoiceTests: XCTestCase {
         XCTAssert(sut.incorrectStressedWordChoices.sorted() == expected.sorted())
     }
     
-    func testWordWithVowelAtEnd() throws {
-        let word = wordRepo.findMatches(by: [153]).first!
+    func testWordWithVowelAtEnd() async throws {
+        let word = await wordRepo.findMatches(by: [153]).first!
         
         let sut = StressChoiceExerciseFactory(word: word, wordService: wordService, speechSynth: speechSynth)
         let expected = ["зе'мля"]

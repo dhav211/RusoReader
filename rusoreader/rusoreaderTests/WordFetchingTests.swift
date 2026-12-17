@@ -13,9 +13,9 @@ final class WordFetchingTests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    func testFindNounWithSingleMatch() throws {
+    func testFindNounWithSingleMatch() async throws {
         let ids = wordRepo.findWordIDs(by: "год")
-        let matches = wordRepo.findMatches(by: ids)
+        let matches = await wordRepo.findMatches(by: ids)
             
         guard let result = matches.first else { return XCTFail() }
         guard let noun = result.noun else { return XCTFail() }
@@ -25,9 +25,9 @@ final class WordFetchingTests: XCTestCase {
         XCTAssert(noun.gender == Noun.Gender.male)
     }
     
-    func testFindWordsWithMultipleIDs() throws {
+    func testFindWordsWithMultipleIDs() async throws {
         let ids: [Int64] = [140, 143]
-        let matches = wordRepo.findMatches(by: ids)
+        let matches = await wordRepo.findMatches(by: ids)
         XCTAssert(matches.count == 2)
     }
     

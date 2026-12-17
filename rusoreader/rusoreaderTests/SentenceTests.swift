@@ -54,8 +54,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sentences.count < 25)
     }
     
-    func testGetLocationOfFirstWordInSentence() throws {
-        guard let word = wordRepo.findMatches(by: [234]).first else {
+    func testGetLocationOfFirstWordInSentence() async throws {
+        guard let word = await wordRepo.findMatches(by: [234]).first else {
             XCTFail("Failed to find the word сегодня")
             return
         }
@@ -66,8 +66,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sut?.length == 8)
     }
     
-    func testGetLocationOfAdjectiveInMiddleOfSentence() throws {
-        guard let word = wordRepo.findMatches(by: [309]).first else {
+    func testGetLocationOfAdjectiveInMiddleOfSentence() async throws {
+        guard let word = await wordRepo.findMatches(by: [309]).first else {
             XCTFail("Failed to find the word настоящий")
             return
         }
@@ -77,8 +77,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sut?.length == 10)
     }
     
-    func testGetLocationOfLastWordInSentence() throws {
-        guard let word = wordRepo.findMatches(by: [234]).first else {
+    func testGetLocationOfLastWordInSentence() async throws {
+        guard let word = await wordRepo.findMatches(by: [234]).first else {
             XCTFail("Failed to find the word сегодня")
             return
         }
@@ -88,8 +88,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sut?.length == 8)
     }
     
-    func testGetLocationOfWordNotInSentence() throws {
-        guard let word = wordRepo.findMatches(by: [234]).first else {
+    func testGetLocationOfWordNotInSentence() async throws {
+        guard let word = await wordRepo.findMatches(by: [234]).first else {
             XCTFail("Failed to find the word сегодня")
             return
         }
@@ -99,8 +99,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sut == nil)
     }
     
-    func testGetLocationOfVerbInInfintiveForm() throws {
-        guard let word = wordRepo.findMatches(by: [53]).first else {
+    func testGetLocationOfVerbInInfintiveForm() async throws {
+        guard let word = await wordRepo.findMatches(by: [53]).first else {
             XCTFail("Failed to find the word говорить")
             return
         }
@@ -110,8 +110,8 @@ final class SentenceTests: XCTestCase {
         XCTAssert(sut?.length == 9)
     }
     
-    func testGetLocationOfVerbБудь() throws {
-        guard let word = wordRepo.findMatches(by: [9]).first else {
+    func testGetLocationOfVerbБудь() async throws {
+        guard let word = await wordRepo.findMatches(by: [9]).first else {
             XCTFail("Failed to find the word быть")
             return
         }

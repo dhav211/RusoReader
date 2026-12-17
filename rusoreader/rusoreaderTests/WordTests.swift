@@ -47,9 +47,9 @@ final class WordTests: XCTestCase {
         XCTAssert(wordService.addStress(to: "до'мик") == "до́мик")
     }
     
-    func testFindByIDs() throws {
+    func testFindByIDs() async throws {
         let expectedWords = ["весь", "человек", "видеть", "женщина"]
-        let words = wordService.findMatches(from: [12, 34, 94, 169])
+        let words = await wordService.findMatches(from: [12, 34, 94, 169])
         XCTAssert(words.count == 4)
         
         for expectedWord in expectedWords {
