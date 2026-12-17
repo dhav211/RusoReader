@@ -1,6 +1,8 @@
-final class TypeSpeechExerciseViewModel: ExerciseViewModel {
+import Foundation
+
+final class TypeSpeechExerciseViewModel: ExerciseViewModel, GradableTypedAnswer, TypedWordGrader {
     let word: Word
-    private let wordForm: WordForm?
+    let wordForm: WordForm?
     private let wordService: WordService
     private var didUseHint: Bool = false
     
@@ -11,12 +13,17 @@ final class TypeSpeechExerciseViewModel: ExerciseViewModel {
     }
     
     func calculateResult(_ answer: String) -> ExerciseResult {
-        // if the didUseHint bool is true then the user should get a lower score
-        return ExerciseResult(word: word, grade: .correct, score: 1)
-    }
-    
-    func cleanAnswerInput(_ answer: String) -> String {
-        return answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let hintModifier = didUseHint ? 0.25 : 0 // Lower the users score a little if they used a hint
+        let answerDifference = StringComparasion.compare(answer.lowercased(), answerWordForm.bare.lowercased())
+        let maxDifferenceTolerance = answerWordForm.bare.count > 1 ? max(1, (word.bare.count * 15 + 99) / 100) : 0
+        
+        if answerDifference == 0 {
+            return ExerciseResult(word: word, grade: .correct, score: 1 - hintModifier)
+        } else if answerDifference > 0 && answerDifference <= maxDifferenceTolerance {
+            return ExerciseResult(word: word, grade: .almost, score: 0.5 - hintModifier)
+        } else {
+            return ExerciseResult(word: word, grade: .incorrect, score: -0.5)
+        }
     }
     
     /// Creates a string with random letters displayed as blanks, the blanks are displayed as underscores
@@ -26,12 +33,16 @@ final class TypeSpeechExerciseViewModel: ExerciseViewModel {
         var hint = ""
         
         // hint counts will let the while loop know when to exit
-        let maxLetterHints: Int = answerWordForm.bare.count / 2
+        let maxLetterHints: Int = max(answerWordForm.bare.count / 2, 1)
         let minLetterHints: Int = max(answerWordForm.bare.count / 4, 1)
         var currentHints = 0
         
+        var attempts = 0
+        let maxAttempts = 10
+        
         repeat {
             currentHints = 0
+            hint = ""
             for i in 0..<answerWordForm.bare.count {
                 let currentIndex = answerWordForm.bare.index(answerWordForm.bare.startIndex, offsetBy: i)
                 
@@ -51,7 +62,20 @@ final class TypeSpeechExerciseViewModel: ExerciseViewModel {
                     hint.append("_")
                 }
             }
+            
+            attempts += 1
+            if attempts == maxAttempts {
+                break
+            }
         } while currentHints < minLetterHints
+        
+        if attempts == maxAttempts {
+            var fallbackHint = String(word.bare.prefix(1))
+            for _ in word.bare.dropFirst() {
+                fallbackHint.append(" _")
+            }
+            return fallbackHint
+        }
         
         return hint
     }

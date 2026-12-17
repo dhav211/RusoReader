@@ -1,26 +1,27 @@
 import UIKit
 
-final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate {
+final class TypeSpeechExerciseView: UserTypedExerciseViewController, TypedAnswerSubmittableExercise {
     private let viewModel: TypeSpeechExerciseViewModel
     private let inputStack: UIStackView
     private let playSound: PlaySoundView
-    private let answerField: AnswerTextFieldView
     private let showHint: UIButton
     private let hint: UILabel
     
+    var gradableAnswer: any GradableTypedAnswer { viewModel }
     
     init(viewModel: TypeSpeechExerciseViewModel, speechSynth: SpeechSynth) {
         self.viewModel = viewModel
         self.inputStack = UIStackView()
-        self.answerField = AnswerTextFieldView.Builder()
-            .setWidth(min((UIScreen.main.bounds.width) * 0.75, 300))
-            .build()
         self.playSound = PlaySoundView(textToSpeak: viewModel.spokenText, speechSynth: speechSynth)
         self.showHint = UIButton()
         self.hint = UILabel()
 
         super.init(
             banner: ExerciseBanner(text: "Write the word hear in the audio"),
+            answerField: AnswerTextFieldView.Builder()
+                .setWidth(min((UIScreen.main.bounds.width) * 0.75, 300))
+                .setToRoundedStyle()
+                .build(),
             submitButton: SubmitButton(),
             completionBanner: ExerciseCompletionBanner()
         )
@@ -29,7 +30,7 @@ final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate 
         
         if let submitButton = self.submitButton {
             submitButton.setClickHandler { [weak self] in
-                self?.submit()
+                self?.onSubmit()
             }
         }
     }
@@ -70,35 +71,13 @@ final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate 
         view.addGestureRecognizer(tap)
         view.backgroundColor = .systemBackground
     }
-    
-    private func submit() {
-        view.endEditing(true)
-        if let submitButton {
-            submitButton.isHidden = true
-        }
-        guard let answer = answerField.cleanedText else { return }
-        let result = viewModel.calculateResult(answer)
-        completionDelegate?.grade(result: result)
 
-        // Take the users inputed answer then compare it to the actual answer while bolding and underlining incorrect letters
-        let attributedAnswer = result.grade != .correct
-            ? NSAttributedString.highlightedAnswer(from: viewModel.cleanAnswerInput(answer), wordForm: viewModel.answerWordForm)
-            : nil
-        
-        guard let completionBanner else { return }
-        
-        completionBanner.open(exerciseResult: result, actualAnswer: attributedAnswer) { [weak self] in
-            self?.completionDelegate?.next()
-        }
+    override func createFeedback() -> ExerciseAnswerComparasion? {
+        guard let userAnswer = answerField.text else { return nil }
+        let highlightedAnswers = NSAttributedString.highlightedAnswers(toHightlight: userAnswer, toCompare: viewModel.answerWordForm.bare)
+        return ExerciseAnswerComparasion(userAnswer: highlightedAnswers[0], actualAnswer: highlightedAnswers[1])
     }
     
-    // Handles when the user hits the return key on the keyboard
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        submit()
-        textField.resignFirstResponder()  // dismiss keyboard
-        return true
-    }
-
     // When the user edits the answer field, this will enable and disable the submit button depending on if there is any text in the answer field
     private func didEditInputField() {
         guard let submitButton else { return }
@@ -110,11 +89,7 @@ final class TypeSpeechExerciseView: ExerciseViewController, UITextFieldDelegate 
             submitButton.disable()
         }
     }
-    
-    @objc func dismissKeyboard() {
-        //Causes the view (or one of its embedded text fields) to resign the first responder status.
-        view.endEditing(true)
-    }
+
     
     @objc private func onShowHintTapped() {
         inputStack.removeArrangedSubview(showHint)
