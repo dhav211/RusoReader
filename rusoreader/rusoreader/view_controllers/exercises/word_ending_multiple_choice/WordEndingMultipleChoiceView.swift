@@ -43,10 +43,17 @@ class WordEndingMultipleChoiceView : MultipleChoiceExerciseViewController {
         ])
     }
     
+    override func createFeedback() -> ExerciseAnswerComparasion? {
+        guard let chosenAnswer = multipleChoiceGroup.currentSelectedButton?.text else { return nil }
+        
+        return ExerciseAnswerComparasion(userAnswer: chosenAnswer, actualAnswer: viewModel.word.bare)
+    }
+    
     private func onSubmit() {
         guard let completionBanner else { return }
         
-        let result = viewModel.calculateResult(isTheCorrectButtonChosen)
+        var result = viewModel.calculateResult(isTheCorrectButtonChosen)
+        result.answerComparasion = createFeedback()
         let attributedAnswer = result.grade == .incorrect ? NSAttributedString(string: viewModel.correctWordForm.bare) : nil
         completionDelegate?.grade(result: result)
         completionBanner.open(exerciseResult: result, actualAnswer: attributedAnswer) { [weak self] in

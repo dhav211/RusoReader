@@ -20,9 +20,10 @@ class ExerciseCoordinator {
     private let wordService: WordService
     private let sentenceService: SentenceService
     private let speechSynth: SpeechSynth
+    private var summaries = [Int:ExerciseSummary]()
     
     var onLoadNextExercise: (() -> Void)?
-    var onShowSummary: (() -> Void)?
+    var onShowSummary: (([ExerciseSummary]) -> Void)?
     
     init(dictionaryService: DictionaryService, wordService: WordService, sentenceService: SentenceService) {
         self.dictionaryService = dictionaryService
@@ -67,8 +68,8 @@ class ExerciseCoordinator {
                rounds[i].append(factories[i]) 
             }
         }
-        
-        exercises = rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()
+        exercises = Array((rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()).prefix(3))
+        //exercises = rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()
     }
     
     private func createExerciseFactories(for exerciseWord: ExerciseWord, types: [ExerciseType]) -> [ExerciseFactory] {
@@ -162,17 +163,17 @@ class ExerciseCoordinator {
 extension ExerciseCoordinator: CompletedExerciseDelegate {
     func next() {
         if exercises.isEmpty {
-            onShowSummary?()
+            onShowSummary?(Array(summaries.values))
         } else {
             onLoadNextExercise?()
         }
     }
     
     func grade(result: ExerciseResult) {
+        var exercise = exercises.removeFirst()
+        
         switch result.grade {
         case .correct:
-            let exercise = exercises.removeFirst()
-
             if exercise.attempts == 0 { // On the first attempt we will set the new due date     
                 dictionaryService.update(
                     word: result.word, 
@@ -189,8 +190,6 @@ extension ExerciseCoordinator: CompletedExerciseDelegate {
             }
             
         case .incorrect, .almost:
-            var exercise = exercises.removeFirst()
-
             if exercise.attempts <= 1 { // We won't don't need to punish the player for getting it wrong more than once
                 dictionaryService.update(
                     word: result.word, 
@@ -210,7 +209,17 @@ extension ExerciseCoordinator: CompletedExerciseDelegate {
             exercises.append(exercise)
 
         case .error: // Rarely if ever should hit here, but just move past the exercise without updating the score
-            exercises.removeFirst()
+            print("Error: Failed to grade \(exercise.word.bare)")
+        }
+        
+        // On the first attempt of the word, create a summary of the exercise to be presented at the end of the session
+        if summaries[exercise.word.id] == nil {
+            summaries[exercise.word.id] = ExerciseSummary(
+                word: wordService.addStress(to: exercise.word.accented),
+                isCorrect: result.grade == .correct,
+                answerComparsion: result.grade != .correct ? result.answerComparasion : nil,
+                score: dictionaryService.getDisplayScore(for: exercise.word)
+            )
         }
     }
 

@@ -19,7 +19,7 @@ final class FillInTheBlankExerciseView: UserTypedExerciseViewController, TypedAn
             submitButton: SubmitButton(),
             completionBanner: ExerciseCompletionBanner()
         )
-        
+        print(viewModel.wordRange)
         if let submitButton = self.submitButton {
             submitButton.setClickHandler { [weak self] in
                 self?.onSubmit()
@@ -136,10 +136,11 @@ final class FillInTheBlankExerciseView: UserTypedExerciseViewController, TypedAn
 
     // When the user edits the answer field, this will enable and disable the submit button depending on if there is any text in the answer field
     @objc private func didEditInputField() {
+        guard let wordForm = viewModel.wordForm else { return }
         enableSubmitOnInput()
         
         guard let uncleanedText = answerField.text else { return }
-        let maxAnswerLength = viewModel.wordForm.bare.count + 3
+        let maxAnswerLength = wordForm.bare.count + 3
         
         if uncleanedText.count > maxAnswerLength {
             
@@ -150,7 +151,28 @@ final class FillInTheBlankExerciseView: UserTypedExerciseViewController, TypedAn
         }
     }
     
-    override func onKeyboardClosed() {
-        onSubmit()
+    override func createFeedback() -> ExerciseAnswerComparasion? {
+        guard let answerFieldText = answerField.text else { return nil }
+        guard let wordForm = viewModel.wordForm?.bare else { return nil }
+        let boldedAttributes: [NSAttributedString.Key : Any] = [
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+            .font: UIFont.boldSystemFont(ofSize: UIFont.systemFont(ofSize: UIFont.labelFontSize).pointSize)
+        ]
+        
+        let userAnswer = viewModel.createSentenceWithUserAnswer(answerFieldText: answerFieldText)
+        
+        guard let highlightedUserAnswer = viewModel.createHighlightedWordInSentence(
+            attributes: boldedAttributes,
+            sentence: userAnswer,
+            wordToHighlight: answerFieldText
+        ), let highlightedActualAnswer = viewModel.createHighlightedWordInSentence(
+            attributes: boldedAttributes,
+            sentence: viewModel.sentence,
+            wordToHighlight: wordForm
+        ) else {
+            return ExerciseAnswerComparasion(userAnswer: userAnswer, actualAnswer: viewModel.sentence)
+        }
+        
+        return ExerciseAnswerComparasion(userAnswer: highlightedUserAnswer, actualAnswer: highlightedActualAnswer)
     }
 }

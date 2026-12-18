@@ -215,4 +215,10 @@ class WordService {
             return .incorrect
         }
     }
+    
+    func removeDatabaseStressMarks(sentence: String) -> String {
+        var mutSentence = sentence
+        mutSentence.removeAll(where: { $0 == "'"})
+        return mutSentence
+    }
 }

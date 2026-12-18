@@ -9,4 +9,9 @@ struct ExerciseResult {
     let word: Word
     let grade: Grade
     let score: Double
+    var answerComparasion: ExerciseAnswerComparasion?
+    
+    static func error() -> Self {
+        ExerciseResult(word: Word(), grade: .error, score: 0)
+    }
 }

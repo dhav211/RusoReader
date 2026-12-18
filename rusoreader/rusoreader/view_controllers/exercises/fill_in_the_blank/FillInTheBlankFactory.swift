@@ -5,6 +5,7 @@ final class FillInTheBlankFactory: ExerciseFactory {
     let wordService: WordService
     var attempts: Int
     
+    private let sentence: String
     private var sentenceWithBlank: String = String()
     private var wordForm: WordForm = WordForm()
     private var wordRange: NSRange = NSRange()
@@ -16,6 +17,7 @@ final class FillInTheBlankFactory: ExerciseFactory {
         self.word = word
         self.attempts = 0
         self.wordService = wordService
+        self.sentence = wordService.removeDatabaseStressMarks(sentence: sentence)
         
         setup(sentence: sentence)
     }
@@ -27,8 +29,8 @@ final class FillInTheBlankFactory: ExerciseFactory {
                 wordService: wordService,
                 wordRange: wordRange,
                 wordForm: wordForm,
+                sentence: sentence,
                 sentenceWithBlank: sentenceWithBlank,
-                otherChoices: otherChoices
             )
         )
     }

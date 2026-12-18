@@ -15,7 +15,9 @@ class ExerciseController : UIPageViewController {
         super.init(transitionStyle: .scroll, navigationOrientation: .horizontal)
         
         coordinator.onLoadNextExercise = { [weak self] in self?.loadNextExercise() }
-        coordinator.onShowSummary = { [weak self] in self?.showSummary() }
+        coordinator.onShowSummary = { [weak self] (exerciseSummaries: [ExerciseSummary]) in
+            self?.showSummary(exerciseSummaries)
+        }
         coordinator.createExercises()
     }
     
@@ -29,16 +31,17 @@ class ExerciseController : UIPageViewController {
         view.backgroundColor = .systemBackground
         
         guard let exercise = coordinator.nextExercise else { return }
-        setViewControllers([exercise as! UIViewController], direction: .forward, animated: false)
+        setViewControllers([exercise as UIViewController], direction: .forward, animated: false)
     }
     
     private func loadNextExercise() {
         guard let exercise = coordinator.nextExercise else { return }
-        setViewControllers([exercise as! UIViewController], direction: .forward, animated: true)
+        setViewControllers([exercise as UIViewController], direction: .forward, animated: true)
     }
 
-    private func showSummary() {
+    private func showSummary(_ exerciseSummaries: [ExerciseSummary]) {
         let summary = ExerciseSummaryView()
+        summary.configure(exerciseSummaries)
         setViewControllers([summary], direction: .forward, animated: true)
     }
 }

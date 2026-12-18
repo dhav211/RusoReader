@@ -5,8 +5,8 @@ protocol MultipleChoiceButtonGroupDelegate : AnyObject {
 }
 
 final class MultipleChoiceButtonGroup: UIStackView {
-    var choices = [MultipleChoiceButton]()
-    var currentSelectedButton: MultipleChoiceButton?
+    private(set) var choices = [MultipleChoiceButton]()
+    private(set) var currentSelectedButton: MultipleChoiceButton?
     weak var delegate: MultipleChoiceButtonGroupDelegate?
 
     init() {

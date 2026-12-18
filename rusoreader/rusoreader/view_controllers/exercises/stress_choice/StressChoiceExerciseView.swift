@@ -67,8 +67,17 @@ class StressChoiceExerciseView : MultipleChoiceExerciseViewController, Submittab
     }
     
     func onSubmit() {
-        let result = viewModel.calculateResult(isTheCorrectButtonChosen)
+        var result = viewModel.calculateResult(isTheCorrectButtonChosen)
         let attributedAnswer = result.grade == .incorrect ? NSAttributedString(string: viewModel.correctStressedForm) : nil
+        
+        if result.grade != .correct,
+            let incorrectStressed = multipleChoiceGroup.currentSelectedButton?.text {
+            result.answerComparasion = viewModel.createUnderlinedComparasion(
+                incorrect: incorrectStressed,
+                correct: viewModel.correctStressedForm
+            )
+        }
+        
         completionDelegate?.grade(result: result)
         guard let completionBanner else { return }
         completionBanner.open(exerciseResult: result, actualAnswer: attributedAnswer) { [weak self] in

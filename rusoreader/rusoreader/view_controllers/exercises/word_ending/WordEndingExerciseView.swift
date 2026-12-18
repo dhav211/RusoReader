@@ -57,7 +57,11 @@ class WordEndingExerciseView : UserTypedExerciseViewController, TypedAnswerSubmi
         enableSubmitOnInput()
     }
     
-    override func onKeyboardClosed() {
-        onSubmit()
+    override func createFeedback() -> ExerciseAnswerComparasion? {
+        guard let userAnswer = answerField.cleanedText else { return nil }
+        
+        let highlighted = NSAttributedString.highlightedAnswers(toHightlight: userAnswer, toCompare: viewModel.wordFormBare)
+        
+        return ExerciseAnswerComparasion(userAnswer: highlighted[0], actualAnswer: highlighted[1])
     }
 }

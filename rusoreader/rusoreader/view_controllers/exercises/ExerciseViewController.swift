@@ -60,4 +60,8 @@ class ExerciseViewController: UIViewController {
             ])
         }
     }
+    
+    /// If the user gets the exercise wrong this will return what the user answered and what the actual answer was, for comparasion in the exercise summary
+    /// - Returns: An ExerciseAnswerComparasion shows the actual answer along with the incorrect user answer
+    open func createFeedback() -> ExerciseAnswerComparasion? { return nil }
 }

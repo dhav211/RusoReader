@@ -1,4 +1,6 @@
- final class StressChoiceExerciseViewModel: ExerciseViewModel {
+import UIKit
+
+final class StressChoiceExerciseViewModel: ExerciseViewModel {
      let word: Word
      let stressedWordChoices: [MultipleChoiceButtonData]
      private let wordService: WordService
@@ -27,4 +29,34 @@
     var correctStressedForm: String {
         return wordService.addStress(to: word.accented)
     }
+     
+     func createUnderlinedComparasion(incorrect: String, correct: String) -> ExerciseAnswerComparasion {
+         let attributedIncorrect = underlinedStress(in: incorrect)
+         let attributedCorrect = underlinedStress(in: correct)
+
+         return ExerciseAnswerComparasion(userAnswer: attributedIncorrect, actualAnswer: attributedCorrect)
+     }
+
+     /// Bolds and underlines the stressed vowel in a word. The stressed vowel is represented as the base vowel
+     /// followed by a unicode combining acute accent (U+0301), which together form a single grapheme cluster.
+     /// - Parameter word: A word containing a stressed vowel with a combining acute accent
+     /// - Returns: An attributed string with the stressed vowel bolded and underlined
+     private func underlinedStress(in word: String) -> NSAttributedString {
+         let attributedWord = NSMutableAttributedString(string: word)
+         let defaultFont = UIFont.systemFont(ofSize: UIFont.labelFontSize)
+
+         guard let accentMarkRange = word.range(of: "\u{0301}") else { return attributedWord }
+         let stressedVowelIndex = word.index(before: accentMarkRange.lowerBound)
+         let stressedVowelRange = NSRange(stressedVowelIndex..<accentMarkRange.upperBound, in: word)
+
+         attributedWord.addAttributes(
+             [
+                 .underlineStyle: NSUnderlineStyle.single.rawValue,
+                 .font: UIFont.boldSystemFont(ofSize: defaultFont.pointSize)
+             ],
+             range: stressedVowelRange
+         )
+
+         return attributedWord
+     }
  }

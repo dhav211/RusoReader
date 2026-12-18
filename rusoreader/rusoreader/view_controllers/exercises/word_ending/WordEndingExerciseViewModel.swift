@@ -2,7 +2,7 @@ import Foundation
 
 final class WordEndingExerciseViewModel : ExerciseViewModel, TypedWordGrader, GradableTypedAnswer {
     let word: Word
-    let wordForm: WordForm
+    let wordForm: WordForm?
     private let wordService: WordService
     
     init(word: Word, wordForm: WordForm, wordService: WordService) {
@@ -15,6 +15,8 @@ final class WordEndingExerciseViewModel : ExerciseViewModel, TypedWordGrader, Gr
     /// - Parameter answer: A string value which is submited from a text field by the user
     /// - Returns: The grade the user will see and the associated score which will affect the spaced repetion algorithim
     func calculateResult(_ answer: String) -> ExerciseResult {
+        guard let wordForm else { return ExerciseResult.error() }
+        
         let stems = wordService
             .getWordStems(of: word)
             .map { return $0.replacingOccurrences(of: "ё", with: "е") } // Remove the ё so users don't get it wrong for not using it
@@ -30,7 +32,7 @@ final class WordEndingExerciseViewModel : ExerciseViewModel, TypedWordGrader, Gr
         } else if results.contains(.incorrect) {
             return ExerciseResult(word: word, grade: .incorrect, score: 1)
         } else {
-            return ExerciseResult(word: word, grade: .error, score: 0)
+            return ExerciseResult.error()
         }
     }
 
@@ -39,14 +41,17 @@ final class WordEndingExerciseViewModel : ExerciseViewModel, TypedWordGrader, Gr
     }
     
     var accentedWordFormText: String {
+        guard let wordForm else { return word.accented }
         return wordService.addStress(to: wordForm.accented)
     }
 
     var formText: String {
+        guard let wordForm else { return "Error" }
         return wordForm.formText
     }
     
     var wordFormBare: String {
+        guard let wordForm else { return word.bare }
         return wordForm.bare
     }
 }
