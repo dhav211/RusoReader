@@ -25,6 +25,18 @@ class WordRepository {
         }
     }
     
+    func findMatches(by wordIds: [Int64]) -> [Word] {
+        do {
+            return try databaseManager.wordQueue.read { db in
+                let wordInfos = fetchWordInfos(by: wordIds, in: db)
+                return createWords(from: wordInfos)
+            }
+        } catch {
+            print("Error: \(error)")
+            return []
+        }
+    }
+    
     /// Finds words whose word forms start with the given search term.
     /// - Parameters:
     ///   - searchTerm: The prefix to match against each word form's bare text.
@@ -38,19 +50,6 @@ class WordRepository {
                     .distinct()
                     .fetchAll(db)
 
-                let wordInfos = fetchWordInfos(by: wordIds, in: db)
-                return createWords(from: wordInfos)
-            }
-        } catch {
-            print("Error: \(error)")
-            return []
-        }
-    }
-    
-    // TODO this is a temp method make it go away
-    func findMatchesNoAsync(by wordIds: [Int64]) -> [Word] {
-        do {
-            return try databaseManager.wordQueue.read { db in
                 let wordInfos = fetchWordInfos(by: wordIds, in: db)
                 return createWords(from: wordInfos)
             }

@@ -17,18 +17,24 @@ class WordService {
         return await wordRepo.findMatches(by: ids)
     }
     
+    /// Asynchronously find all words that match an array of IDs
+    /// - Parameter ids: An array of Word IDs
+    /// - Returns: An array of word objects matching the given IDs
     func findMatches(from ids: [Int]) async -> [Word] {
         return await wordRepo.findMatches(by: ids.map { return Int64($0)})
+    }
+    
+    /// Find all words that match an array of IDs
+    /// - Parameter ids: An array of Word IDs
+    /// - Returns: An array of word objects matching the given IDs
+    func findMatches(from ids: [Int]) -> [Word] {
+        return wordRepo.findMatches(by: ids.map { return Int64($0)})
     }
     
     func findSearchTermMatches(with searchTerm: String) async -> [Word] {
         return await wordRepo.findSimilarMatches(with: searchTerm)
     }
     
-    // TODO this is a temp method make it go away
-    func findMatchesNoAsync(from ids: [Int]) -> [Word] {
-        return wordRepo.findMatchesNoAsync(by: ids.map { return Int64($0)})
-    }
     
     func findRandom(by type: Word.WordType, limit: Int = 5) -> [Word] {
         return wordRepo.findRandom(by: type, limit: limit)
