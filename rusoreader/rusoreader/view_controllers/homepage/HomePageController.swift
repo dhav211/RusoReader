@@ -25,7 +25,10 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
     override func viewDidAppear(_ animated: Bool) {
         toolbarItems = [
             UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openLibrary)),
-            UIBarButtonItem(image: UIImage(systemName: "brain.head.profile"), style: .plain, target: self, action: #selector(openExercise)),
+            ExerciseBarButton(
+                hasOverdueWords: viewModel.hasOverdueExercises,
+                onButtonClicked: { [weak self] in self?.openExercise() }
+            ),
             UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettings)),
             UIBarButtonItem(image: UIImage(systemName: "character.magnify"), style: .plain, target: self, action: #selector(openDictionary))
         ]

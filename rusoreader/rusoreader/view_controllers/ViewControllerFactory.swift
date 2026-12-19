@@ -7,7 +7,9 @@ final class ViewControllerFactory {
     }
 
     func createHomePageController() -> HomePageController {
-        return HomePageController(viewModel: HomePageViewModel(bookService: appServices.bookService))
+        return HomePageController(
+            viewModel: HomePageViewModel(bookService: appServices.bookService, dictionaryService: appServices.dictionaryService)
+        )
     }
 
     func createExerciseController() -> ExerciseController {
