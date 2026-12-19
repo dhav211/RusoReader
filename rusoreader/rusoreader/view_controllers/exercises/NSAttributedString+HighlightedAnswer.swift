@@ -63,6 +63,7 @@ extension NSAttributedString {
         let defaultFont = UIFont.systemFont(ofSize: UIFont.labelFontSize)
         
         for affectedIndex in highlightDifference {
+            if affectedIndex >= word.count { continue }
             attributedAnswer.addAttributes(
                 [
                     .underlineStyle: NSUnderlineStyle.single.rawValue,

@@ -1,10 +1,10 @@
 import UIKit
 
 final class MasteryBarView: UIStackView {
-    let barHeight: CGFloat = 16
-    let barWidth: CGFloat = 4
-    let barSpacing: CGFloat = 4
-    let numberOfBars = 10
+    private let barHeight: CGFloat = 32
+    private let barWidth: CGFloat = 8
+    private let barSpacing: CGFloat = 4
+    private let numberOfBars = 10
     
     init() {
         super.init(frame: .zero)
@@ -18,6 +18,7 @@ final class MasteryBarView: UIStackView {
     
     private func setup() {
         axis = .horizontal
+        distribution = .equalSpacing
         spacing = barSpacing
         
         NSLayoutConstraint.activate([
@@ -39,7 +40,7 @@ final class MasteryBarView: UIStackView {
         
         for i in 0..<numberOfBars {
             let barView = UIView()
-            addSubview(barView)
+            addArrangedSubview(barView)
             barView.backgroundColor = i < masteryLevel ? color : .systemGray
             barView.layer.cornerRadius = 2
             

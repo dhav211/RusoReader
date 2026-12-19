@@ -5,7 +5,7 @@ final class ExceriseResultCellView: UITableViewCell {
     
     private let wordLabel = UILabel()
     private let successImage = UIImageView()
-    private let scoreLabel = UILabel() // this will be replaced with the progress bar
+    private let masteryBar = MasteryBarView()
     private let answerComparasionView = AnswerComparasionView()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -28,7 +28,20 @@ final class ExceriseResultCellView: UITableViewCell {
 
         answerComparasionView.isHidden = true
 
-        let contentStack = UIStackView(arrangedSubviews: [wordStack, answerComparasionView, scoreLabel])
+        // UIStackView's default .fill alignment would otherwise stretch masteryBar
+        // to the full content width, so it's wrapped in a container that only
+        // pins its leading/top/bottom edges, leaving its own width constraint intact.
+        let masteryBarWrapper = UIView()
+        masteryBarWrapper.translatesAutoresizingMaskIntoConstraints = false
+        masteryBar.translatesAutoresizingMaskIntoConstraints = false
+        masteryBarWrapper.addSubview(masteryBar)
+        NSLayoutConstraint.activate([
+            masteryBar.leadingAnchor.constraint(equalTo: masteryBarWrapper.leadingAnchor),
+            masteryBar.topAnchor.constraint(equalTo: masteryBarWrapper.topAnchor),
+            masteryBar.bottomAnchor.constraint(equalTo: masteryBarWrapper.bottomAnchor)
+        ])
+
+        let contentStack = UIStackView(arrangedSubviews: [wordStack, answerComparasionView, masteryBarWrapper])
         contentStack.axis = .vertical
         contentStack.spacing = 4
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -47,7 +60,7 @@ final class ExceriseResultCellView: UITableViewCell {
     func configure(wordText: String, wasCorrect: Bool, answerComparasion: ExerciseAnswerComparasion?, score: Int) {
         wordLabel.text = wordText
         successImage.image = UIImage(systemName: wasCorrect ? "checkmark" : "xmark")
-        scoreLabel.text = String(score)
+        masteryBar.configure(masteryLevel: score)
         
         if let answerComparasion {
             answerComparasionView.actualAnswer.attributedText = answerComparasion.actualAnswer
