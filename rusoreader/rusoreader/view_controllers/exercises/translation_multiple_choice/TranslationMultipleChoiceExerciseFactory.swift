@@ -1,6 +1,7 @@
 final class TranslationMultipleChoiceExerciseFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
+    let difficultyLevel: Int = 2
     private let questionWord: String
     private let translationChoices: [(String, Int)]
     

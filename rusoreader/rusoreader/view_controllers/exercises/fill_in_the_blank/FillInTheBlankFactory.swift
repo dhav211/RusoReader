@@ -3,6 +3,7 @@ import Foundation
 final class FillInTheBlankFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
+    let difficultyLevel: Int = 4
     
     private let wordService: WordService
     private let sentence: String

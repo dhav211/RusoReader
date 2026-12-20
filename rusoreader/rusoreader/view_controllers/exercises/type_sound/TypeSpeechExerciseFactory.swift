@@ -1,9 +1,10 @@
 final class TypeSpeechExerciseFactory: ExerciseFactory {
     let word: Word
+    var attempts: Int
+    let difficultyLevel: Int = 3
     private let wordForm: WordForm?
     private let wordService: WordService
     private let speechSynth: SpeechSynth
-    var attempts: Int
     
     var canBeCreated: Bool {
         return wordForm != nil

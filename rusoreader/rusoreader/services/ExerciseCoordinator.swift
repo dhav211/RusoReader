@@ -68,8 +68,9 @@ class ExerciseCoordinator {
                rounds[i].append(factories[i]) 
             }
         }
-        //exercises = Array((rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()).prefix(3))
-        exercises = rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()
+
+        // Add all the rounds together and then sort them by difficutly
+        exercises = (rounds[0].shuffled() + rounds[1].shuffled() + rounds[2].shuffled()).sorted(by: { $0.difficultyLevel < $1.difficultyLevel })
     }
     
     private func createExerciseFactories(for exerciseWord: ExerciseWord, types: [ExerciseType]) -> [ExerciseFactory] {

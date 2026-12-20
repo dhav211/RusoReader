@@ -1,6 +1,7 @@
 class FlashcardFactory: ExerciseFactory {
     var attempts: Int
     let word: Word
+    let difficultyLevel: Int = 0
     private let flashcardExerciseViewModel: FlashcardExerciseViewModel
     private let speechSynth: SpeechSynth
     

@@ -1,6 +1,7 @@
 final class WordEndingMultipleChoiceFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
+    let difficultyLevel: Int = 1
     private let wordFormChoices: [String]
     private var correctWordForm: WordForm?
     private let wordService: WordService

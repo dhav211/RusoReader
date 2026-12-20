@@ -1,6 +1,7 @@
 final class StressChoiceExerciseFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
+    let difficultyLevel: Int = 3
     private let incorrectStressedWordChoices: [String]
     private let wordService: WordService
     private let speechSynth: SpeechSynth

@@ -1,6 +1,7 @@
 class WordEndingFactory : ExerciseFactory {
     var attempts: Int
     let word: Word
+    let difficultyLevel: Int = 2
     private var wordForm: WordForm? = nil
     private let wordService: WordService
     
