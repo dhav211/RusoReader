@@ -138,11 +138,11 @@ class DictionaryService {
         let isMature = daysSinceFirstSeen >= matureAgeDays && dictionaryEntry.timesAppeared >= matureAppearances
 
         switch dueDateScore {
-        case 4.0...:              // not good
+        case 7.0...:              // not good
             return 1
-        case 1.5..<4.0:              // normal
+        case 4.0..<7.0:              // normal
             return 3
-        case 0.3..<1.5:              // good
+        case 0.3..<4.0:              // good
             return 7
         default:                     // score is good (< 0.3)
             return isMature ? 30 : 7
