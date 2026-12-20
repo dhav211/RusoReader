@@ -1,8 +1,12 @@
 final class TranslationMultipleChoiceExerciseFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
-    let questionWord: String
-    let translationChoices: [(String, Int)]
+    private let questionWord: String
+    private let translationChoices: [(String, Int)]
+    
+    var canBeCreated: Bool {
+        return !translationChoices.isEmpty
+    }
     
     init(word: Word, dictionaryService: DictionaryService, wordService: WordService) {
         self.word = word

@@ -2,9 +2,9 @@ import Foundation
 
 final class FillInTheBlankFactory: ExerciseFactory {
     let word: Word
-    let wordService: WordService
     var attempts: Int
     
+    private let wordService: WordService
     private let sentence: String
     private var sentenceWithBlank: String = String()
     private var wordForm: WordForm = WordForm()
@@ -12,6 +12,10 @@ final class FillInTheBlankFactory: ExerciseFactory {
     private var otherChoices = [String]()
     
     private(set) var isSuccessfulyCreated = false
+    
+    var canBeCreated: Bool {
+        return !sentenceWithBlank.isEmpty && wordRange.length > 0
+    }
     
     init(word: Word, wordService: WordService, sentence: String) {
         self.word = word

@@ -5,6 +5,10 @@ final class WordEndingMultipleChoiceFactory: ExerciseFactory {
     private var correctWordForm: WordForm?
     private let wordService: WordService
     
+    var canBeCreated: Bool {
+        return wordFormChoices.count > 0 && correctWordForm != nil
+    }
+    
     init(word: Word, wordService: WordService) {
         self.word = word
         self.attempts = 0

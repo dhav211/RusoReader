@@ -1,9 +1,13 @@
 final class TypeSpeechExerciseFactory: ExerciseFactory {
     let word: Word
-    let wordForm: WordForm?
+    private let wordForm: WordForm?
     private let wordService: WordService
     private let speechSynth: SpeechSynth
     var attempts: Int
+    
+    var canBeCreated: Bool {
+        return wordForm != nil
+    }
     
     init(word: Word, wordForm: WordForm?, wordService: WordService, speechSynth: SpeechSynth) {
         self.word = word

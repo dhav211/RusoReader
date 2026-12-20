@@ -1,9 +1,13 @@
 final class StressChoiceExerciseFactory: ExerciseFactory {
     let word: Word
     var attempts: Int
-    let incorrectStressedWordChoices: [String]
+    private let incorrectStressedWordChoices: [String]
     private let wordService: WordService
     private let speechSynth: SpeechSynth
+    
+    var canBeCreated: Bool {
+        return !incorrectStressedWordChoices.isEmpty
+    }
     
     init(word: Word, wordService: WordService, speechSynth: SpeechSynth) {
         self.word = word

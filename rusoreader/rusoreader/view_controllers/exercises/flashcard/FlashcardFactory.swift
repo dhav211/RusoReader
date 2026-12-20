@@ -1,8 +1,12 @@
 class FlashcardFactory: ExerciseFactory {
     var attempts: Int
     let word: Word
-    let flashcardExerciseViewModel: FlashcardExerciseViewModel
-    let speechSynth: SpeechSynth
+    private let flashcardExerciseViewModel: FlashcardExerciseViewModel
+    private let speechSynth: SpeechSynth
+    
+    var canBeCreated: Bool {
+        return true
+    }
     
     init(word: Word, sentence: String, flashcardExerciseViewModel: FlashcardExerciseViewModel, speechSynth: SpeechSynth) {
         self.word = word

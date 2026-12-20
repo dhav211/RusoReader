@@ -98,41 +98,49 @@ class ExerciseCoordinator {
                 
             case .wordEnding:
                 if exerciseWord.canBeDeclined {
-                    factories.append(
-                        WordEndingFactory(
-                            word: exerciseWord.word,
-                            wordService: wordService
-                        )
+                    let factory = WordEndingFactory(
+                        word: exerciseWord.word,
+                        wordService: wordService
                     )
+                    
+                    if factory.canBeCreated {
+                        factories.append(factory)
+                    }
                 }
             case .wordEndingMultipleChoice:
                 if exerciseWord.canBeDeclined {
-                    factories.append(
-                        WordEndingMultipleChoiceFactory(
-                            word: exerciseWord.word,
-                            wordService: wordService
-                        )
+                    let factory = WordEndingMultipleChoiceFactory(
+                        word: exerciseWord.word,
+                        wordService: wordService
                     )
+                    
+                    if factory.canBeCreated {
+                        factories.append(factory)
+                    }
                 }
             case .stressChoice:
                 if wordService.hasMultipleVowels(exerciseWord.word) {
-                    factories.append(
-                        StressChoiceExerciseFactory(
-                            word: exerciseWord.word,
-                            wordService: wordService,
-                            speechSynth: speechSynth
-                        )
+                    let factory = StressChoiceExerciseFactory(
+                        word: exerciseWord.word,
+                        wordService: wordService,
+                        speechSynth: speechSynth
                     )
+                    
+                    if factory.canBeCreated {
+                        factories.append(factory)
+                    }
                 }
             case .translationMultipleChoice:
                 if !exerciseWord.word.translations.isEmpty {
-                    factories.append(
-                        TranslationMultipleChoiceExerciseFactory(
-                            word: exerciseWord.word,
-                            dictionaryService: dictionaryService,
-                            wordService: wordService
-                        )
+                    let factory = TranslationMultipleChoiceExerciseFactory(
+                        word: exerciseWord.word,
+                        dictionaryService: dictionaryService,
+                        wordService: wordService
                     )
+                    
+                    if factory.canBeCreated {
+                        factories.append(factory)                        
+                    }
                 }
             case .typeSpeech:
                 factories.append(
@@ -224,6 +232,7 @@ extension ExerciseCoordinator: CompletedExerciseDelegate {
     }
 
     private func addDaysToTodaysDate(numberOfDays: Int) -> Date {
-        return Date.now + TimeInterval(60 * 60 * numberOfDays)
+        let secondsToAdd = TimeInterval(60 * 60 * 24 * numberOfDays)
+        return Date.now + secondsToAdd
     }
 }

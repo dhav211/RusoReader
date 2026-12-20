@@ -1,9 +1,12 @@
 class WordEndingFactory : ExerciseFactory {
     var attempts: Int
     let word: Word
-    var wordForm: WordForm? = nil
-    var hasWordForm: Bool { return wordForm != nil }
+    private var wordForm: WordForm? = nil
     private let wordService: WordService
+    
+    var canBeCreated: Bool {
+        return wordForm != nil
+    }
     
     init(word: Word, wordService: WordService) {
         self.word = word
