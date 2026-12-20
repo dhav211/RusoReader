@@ -30,12 +30,18 @@ class ExerciseController : UIPageViewController {
         
         view.backgroundColor = .systemBackground
         
-        guard let exercise = coordinator.nextExercise else { return }
+        guard let exercise = coordinator.nextExercise else {
+            navigationController?.popViewController(animated: true)
+            return
+        }
         setViewControllers([exercise as UIViewController], direction: .forward, animated: false)
     }
     
     private func loadNextExercise() {
-        guard let exercise = coordinator.nextExercise else { return }
+        guard let exercise = coordinator.nextExercise else {
+            navigationController?.popViewController(animated: true)
+            return
+        }
         setViewControllers([exercise as UIViewController], direction: .forward, animated: true)
     }
 
