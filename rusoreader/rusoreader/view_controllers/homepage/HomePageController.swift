@@ -10,6 +10,7 @@ protocol HomepageDelegate : AnyObject {
 class HomePageController: UIViewController, UIDocumentPickerDelegate {
     private let continueReading = ContinueReadingView()
     private let viewModel: HomePageViewModel
+    private let exerciseButton = ExerciseBarButton()
     
     weak var delegate: HomepageDelegate?
     
@@ -23,17 +24,9 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
     }
     
     override func viewDidAppear(_ animated: Bool) {
-        toolbarItems = [
-            UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openLibrary)),
-            ExerciseBarButton(
-                hasOverdueWords: viewModel.hasOverdueExercises,
-                onButtonClicked: { [weak self] in self?.openExercise() }
-            ),
-            UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettings)),
-            UIBarButtonItem(image: UIImage(systemName: "character.magnify"), style: .plain, target: self, action: #selector(openDictionary))
-        ]
+        super.viewDidAppear(false)
         
-        navigationController?.setToolbarHidden(false, animated: true)
+        exerciseButton.enableNoftifactionBadge(viewModel.hasOverdueExercises)
     }
     
     override func viewDidLoad() {
@@ -50,6 +43,17 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
             continueReading.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
             continueReading.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16)
         ])
+        
+        exerciseButton.onButtonClicked = { [weak self] in self?.openExercise() }
+        
+        toolbarItems = [
+            UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openLibrary)),
+            exerciseButton,
+            UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettings)),
+            UIBarButtonItem(image: UIImage(systemName: "character.magnify"), style: .plain, target: self, action: #selector(openDictionary))
+        ]
+        
+        navigationController?.setToolbarHidden(false, animated: true)
     }
     
     override func viewWillAppear(_ animated: Bool) {
