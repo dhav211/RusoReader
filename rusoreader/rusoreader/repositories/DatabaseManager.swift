@@ -4,12 +4,22 @@ import Foundation
 final class DatabaseManager {
     private(set) var wordQueue: DatabaseQueue!
     private(set) var userDataQueue: DatabaseQueue!
-    
+
+    private static var walConfiguration: Configuration {
+        var configuration = Configuration()
+        configuration.prepareDatabase { db in
+            try db.execute(sql: "PRAGMA journal_mode = WAL")
+        }
+        return configuration
+    }
+
     init(userDataQueue: DatabaseQueue?) {
         do {
             // The words DB is read-only so we can just grab it from the app bundle
             if let wordDatabaseUrl = Bundle.main.url(forResource: "words", withExtension: "db") {
-                self.wordQueue = try DatabaseQueue(path: wordDatabaseUrl.path())
+                var readOnlyConfiguration = Configuration()
+                readOnlyConfiguration.readonly = true
+                self.wordQueue = try DatabaseQueue(path: wordDatabaseUrl.path(), configuration: readOnlyConfiguration)
             }
             print(self.wordQueue.path)
             if let queue = userDataQueue {
@@ -33,7 +43,7 @@ final class DatabaseManager {
                     let appSupportUrl = try! fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
                     return appSupportUrl.appendingPathComponent("user_data.db")
                 }()
-                self.init(userDataQueue: try DatabaseQueue(path: dbUrl.path))
+                self.init(userDataQueue: try DatabaseQueue(path: dbUrl.path, configuration: Self.walConfiguration))
             }
         } catch {
             self.init(userDataQueue: nil)
@@ -55,7 +65,7 @@ final class DatabaseManager {
                 return appSupportUrl.appendingPathComponent(dbName)
             }()
             
-            return try DatabaseQueue(path: dbUrl.path)
+            return try DatabaseQueue(path: dbUrl.path, configuration: Self.walConfiguration)
         } catch {
             print("Error creating database queue from \(dbName): \(error)")
             return nil
