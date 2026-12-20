@@ -23,12 +23,6 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
         fatalError("init(coder:) has not been implemented")
     }
     
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(false)
-        
-        exerciseButton.enableNoftifactionBadge(viewModel.hasOverdueExercises)
-    }
-    
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -60,7 +54,13 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
         super.viewWillAppear(false)
         // Set the continue reading views book to the last read book, this may have change when coming back from the library
         guard let book = viewModel.lastOpenedBook else { return }
-        continueReading.configure(for: book)
+        continueReading.setBook(book)
+    }
+    
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(false)
+        
+        exerciseButton.enableNoftifactionBadge(viewModel.hasOverdueExercises)
     }
     
     func setContinueReadingDelegate(appCoordinator: AppCoordinator) {

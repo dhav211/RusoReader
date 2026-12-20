@@ -19,7 +19,9 @@ final class ContinueReadingView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
     
-    func configure(for book: Book) {
+    func setBook(_ book: Book) {
+        if self.book?.id == book.id { return }
+        
         self.book = book
         coverImageView.configure(imageUrl: book.coverImageUrl, height: 225)
         bookDetailsView.configure(
