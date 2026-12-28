@@ -50,9 +50,11 @@ class ReaderViewController: UITableViewController, TableOfContentsDelegate, Read
     override func viewWillDisappear(_ animated: Bool) {
         viewModel.commitProgress()
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        definesPresentationContext = true
         
         orientation = PhoneOrientation.set(isViewInPortrait: traitCollection.verticalSizeClass == .regular &&
                               traitCollection.horizontalSizeClass == .compact)

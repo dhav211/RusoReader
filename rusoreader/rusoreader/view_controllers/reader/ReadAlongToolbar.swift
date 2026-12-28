@@ -6,6 +6,8 @@ final class ReadAlongToolbar: SpeechSynthObserver {
     private weak var viewController: ReaderViewController?
     var isEnabled: Bool = false {
         didSet {
+            guard oldValue != isEnabled else { return }
+
             // There may be times when the toolbar should be removed but the delegate functions won't be called to remove it, we will handle those cases here
             guard let viewController, let navigationController = viewController.navigationController, let speechSynth else { return }
             if !isEnabled {

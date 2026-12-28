@@ -48,7 +48,8 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
             wordStats.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             wordStats.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
             wordStats.view.topAnchor.constraint(equalTo: continueReading.bottomAnchor, constant: 16),
-            wordStats.view.heightAnchor.constraint(equalToConstant: 275)
+            wordStats.view.heightAnchor.constraint(equalToConstant: 275),
+            wordStats.view.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
         ])
         
         exerciseButton.onButtonClicked = { [weak self] in self?.openExercise() }
@@ -59,23 +60,24 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
             UIBarButtonItem(image: UIImage(systemName: "gearshape"), style: .plain, target: self, action: #selector(openSettings)),
             UIBarButtonItem(image: UIImage(systemName: "character.magnify"), style: .plain, target: self, action: #selector(openDictionary))
         ]
-        
-        navigationController?.setToolbarHidden(false, animated: true)
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(false)
+        navigationController?.setToolbarHidden(false, animated: true)
+        navigationController?.hidesBarsOnSwipe = false
+
         // Set the continue reading views book to the last read book, this may have change when coming back from the library
         guard let book = viewModel.lastOpenedBook else { return }
         continueReading.setBook(book)
     }
-    
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(false)
-        
+
         exerciseButton.enableNoftifactionBadge(viewModel.hasOverdueExercises)
     }
-    
+
     func setContinueReadingDelegate(appCoordinator: AppCoordinator) {
         continueReading.delegate = appCoordinator
     }
