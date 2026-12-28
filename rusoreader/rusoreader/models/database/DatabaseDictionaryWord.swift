@@ -17,5 +17,8 @@ extension DatabaseDictionaryWord : FetchableRecord, TableRecord {
         static let id = Column(CodingKeys.id)
         static let timesAppeared = Column(CodingKeys.times_appeared)
         static let dueDate = Column(CodingKeys.due_date)
+        static let firstSeen = Column(CodingKeys.first_seen)
+        static let lastSeen = Column(CodingKeys.last_seen)
+        static let score = Column(CodingKeys.score)
     }
 }

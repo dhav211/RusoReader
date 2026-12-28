@@ -148,4 +148,11 @@ class DictionaryService {
             return isMature ? 30 : 7
         }
     }
+    
+    func createWordStatsContainer() async -> WordStatsContainer {
+        let statsDictionary = await dictionaryRepo.getWordStatEntryIDs()
+        let wordStatsContainer = await wordService.createWordStatsContainer(from: statsDictionary)
+        
+        return wordStatsContainer
+    }
 }

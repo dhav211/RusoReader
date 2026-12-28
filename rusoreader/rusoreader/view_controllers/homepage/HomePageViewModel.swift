@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 final class HomePageViewModel {
     private let bookService: BookService
@@ -12,8 +12,16 @@ final class HomePageViewModel {
         return dictionaryService.hasOverdueWords
     }
     
+    var phoneWidthIgnoringOrientation: CGFloat {
+        return min(UIScreen.main.bounds.height, UIScreen.main.bounds.width)
+    }
+    
     init(bookService: BookService, dictionaryService: DictionaryService) {
         self.bookService = bookService
         self.dictionaryService = dictionaryService
+    }
+    
+    func getWordStatsContainer() async -> WordStatsContainer {
+        return await dictionaryService.createWordStatsContainer()
     }
 }

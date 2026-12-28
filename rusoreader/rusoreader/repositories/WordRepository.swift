@@ -261,4 +261,12 @@ class WordRepository {
             return []
         }
     }
+    
+    func createWordStatsContainer(from categorizedIds: [String: [Int64]]) async -> WordStatsContainer {
+        return WordStatsContainer(
+            recentlyDiscovered: await findMatches(by: categorizedIds["recentlyDiscovered"] ?? []),
+            recentlyExercised: await findMatches(by: categorizedIds["recentlyExercised"] ?? []),
+            weakWords: await findMatches(by: categorizedIds["weakest"] ?? [])
+        )
+    }
 }

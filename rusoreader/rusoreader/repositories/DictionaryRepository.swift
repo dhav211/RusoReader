@@ -4,6 +4,8 @@ import Foundation
 // A repository for grabbing, adding, and managing words that user has clicked on and previously studied in exercises
 class DictionaryRepository {
     let databaseManager: DatabaseManager
+    
+    static let defaultScore = 6.0
 
     init(databaseManager: DatabaseManager) {
         self.databaseManager = databaseManager
@@ -31,7 +33,6 @@ class DictionaryRepository {
     ///   - lastSeen: Set the last time the user has seen the word word in exercises or clicking on, defaults to todays date
     ///   - dueDate: Set the date the spaced repetition algorithim will choose the word, defaults to tomorrows date
     func addWord(by wordId: Int,
-        score: Double = 6.0,
         timesClicked: Int = 1,
         timesAppeared: Int = 0,
         firstSeen: Date = Date.now,
@@ -39,6 +40,7 @@ class DictionaryRepository {
         dueDate: Date = Date.now + TimeInterval(60 * 60 * 24) // This adds one day initially
     ) {
         do {
+            
             if wordId <= 0 {
                 return
             }
@@ -54,7 +56,7 @@ class DictionaryRepository {
                 } else {
                     var newEntry = DatabaseDictionaryWord(
                         id: Int64(wordId),
-                        score: score,
+                        score: Self.defaultScore,
                         times_clicked: Int64(timesClicked),
                         times_appeared: Int64(timesAppeared),
                         first_seen: firstSeen,
@@ -236,6 +238,42 @@ class DictionaryRepository {
         } catch {
             print("Error: \(error)")
             return []
+        }
+    }
+    
+    /// Finds and categorizes dictionary entries to create the word stats pages
+    /// - Returns: Dictionary entry with the category as the key and the values are the word ids associated with that category
+    func getWordStatEntryIDs() async -> [String:[Int64]] {
+        do {
+            return try await databaseManager.userDataQueue.read { db in
+                var entries = [String:[Int64]]()
+                
+                entries["recentlyDiscovered"] = try DatabaseDictionaryWord
+                    .filter { $0.timesAppeared == 0 }
+                    .order(DatabaseDictionaryWord.Columns.firstSeen.desc)
+                    .limit(5)
+                    .fetchAll(db)
+                    .map { $0.id }
+                
+                entries["recentlyExercised"] = try DatabaseDictionaryWord
+                    .filter { $0.timesAppeared > 0 }
+                    .order(DatabaseDictionaryWord.Columns.lastSeen.desc)
+                    .limit(5)
+                    .fetchAll(db)
+                    .map { $0.id }
+                
+                entries["weakest"] = try DatabaseDictionaryWord
+                    .filter { $0.score < Self.defaultScore }
+                    .order(DatabaseDictionaryWord.Columns.score.asc)
+                    .limit(5)
+                    .fetchAll(db)
+                    .map { $0.id }
+
+                return entries
+            }
+        } catch {
+            print("Error: \(error)")
+            return [String:[Int64]]()
         }
     }
 

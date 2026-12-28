@@ -227,4 +227,8 @@ class WordService {
         mutSentence.removeAll(where: { $0 == "'"})
         return mutSentence
     }
+    
+    func createWordStatsContainer(from categorizedIds: [String: [Int64]]) async -> WordStatsContainer {
+        return await wordRepo.createWordStatsContainer(from: categorizedIds)
+    }
 }

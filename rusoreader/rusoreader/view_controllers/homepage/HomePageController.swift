@@ -9,6 +9,7 @@ protocol HomepageDelegate : AnyObject {
 
 class HomePageController: UIViewController, UIDocumentPickerDelegate {
     private let continueReading = ContinueReadingView()
+    private let wordStats = WordStatsPageViewController()
     private let viewModel: HomePageViewModel
     private let exerciseButton = ExerciseBarButton()
     
@@ -29,13 +30,25 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
         
         view.addSubview(continueReading)
         
+        addChild(wordStats)
+        view.addSubview(wordStats.view)
+        wordStats.didMove(toParent: self)
+        
+        Task {
+            wordStats.configure(wordStatContainer: await viewModel.getWordStatsContainer())
+        }
+        
         // TODO Add a width to this, which should be 10% smaller than the width of the screen
         // The thing is we will have stats under the continue reading book but in landscape mode they will be the right
         
         NSLayoutConstraint.activate([
             continueReading.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
             continueReading.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
-            continueReading.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16)
+            continueReading.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+            wordStats.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
+            wordStats.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
+            wordStats.view.topAnchor.constraint(equalTo: continueReading.bottomAnchor, constant: 16),
+            wordStats.view.heightAnchor.constraint(equalToConstant: 275)
         ])
         
         exerciseButton.onButtonClicked = { [weak self] in self?.openExercise() }
@@ -49,7 +62,7 @@ class HomePageController: UIViewController, UIDocumentPickerDelegate {
         
         navigationController?.setToolbarHidden(false, animated: true)
     }
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(false)
         // Set the continue reading views book to the last read book, this may have change when coming back from the library
